@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Imron Rosidi</title>
+<style>
+  :root {
+    --night: #0e1b2a;
+    --pine: #1f3a34;
+    --mist: #e8eef0;
+    --snow: #ffffff;
+    --ember: #f2b84b;
+    --glass: rgba(14, 27, 42, .55);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--mist);
+    line-height: 1.7;
+    min-height: 100vh;
+    background: var(--night);
+  }
+
+  /* ===== Latar belakang gunung (SVG, tanpa file gambar) ===== */
+  .scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+  .scene svg { width: 100%; height: 100%; display: block; }
+
+  main { max-width: 760px; margin: 0 auto; padding: 0 20px 120px; }
+
+  header { text-align: center; padding: 18vh 0 10vh; }
+  header h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.4rem, 8vw, 4.6rem);
+    font-weight: 700;
+    letter-spacing: .01em;
+    color: var(--snow);
+    text-shadow: 0 4px 30px rgba(0,0,0,.45);
+  }
+  header p { margin-top: 12px; font-size: 1.1rem; color: #d3dde2; }
+
+  section {
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 18px;
+    padding: 28px 30px;
+    margin-bottom: 22px;
+  }
+  h2 {
+    font-family: Georgia, serif;
+    font-size: 1.5rem;
+    color: var(--ember);
+    margin-bottom: 12px;
+  }
+  ul { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; }
+  li {
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.18);
+  }
+  a.link {
+    display: inline-block;
+    color: var(--night);
+    background: var(--ember);
+    padding: 10px 22px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: transform .2s;
+  }
+  a.link:hover { transform: translateY(-2px); }
+
+  .photo {
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid var(--ember);
+    display: block;
+    background: var(--pine);
+  }
+
+  .form { display: flex; gap: 10px; flex-wrap: wrap; }
+  input[type=text] {
+    flex: 1 1 220px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.08);
+    color: var(--snow);
+    font-size: 1rem;
+  }
+  input::placeholder { color: #a9b8bf; }
+  button {
+    padding: 12px 24px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--ember);
+    color: var(--night);
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  #pesan { margin-top: 12px; min-height: 1.5em; color: var(--ember); }
+
+  a:focus-visible, button:focus-visible, input:focus-visible {
+    outline: 3px solid var(--snow); outline-offset: 3px;
+  }
+
+  /* ===== Pemutar musik ===== */
+  .player {
+    position: fixed;
+    right: 16px; bottom: 16px;
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 16px;
+    background: rgba(14,27,42,.82);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 16px;
+    max-width: calc(100vw - 32px);
+  }
+  .player button { padding: 8px 16px; }
+  .player label { font-size: .85rem; }
+  .player input[type=range] { width: 90px; accent-color: var(--ember); }
+  #status { font-size: .85rem; color: #c3d0d6; min-width: 82px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    a.link { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Latar belakang gunung -->
+<div class="scene" aria-hidden="true">
+  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="langit" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#0b1730"/>
+        <stop offset=".55" stop-color="#2d4a6b"/>
+        <stop offset="1" stop-color="#e9a86a"/>
+      </linearGradient>
+      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#5d7690"/><stop offset="1" stop-color="#3e566e"/>
+      </linearGradient>
+      <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#2f4a5a"/><stop offset="1" stop-color="#1f3342"/>
+      </linearGradient>
+      <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1b3a33"/><stop offset="1" stop-color="#0f211e"/>
+      </linearGradient>
+    </defs>
+    <rect width="1600" height="900" fill="url(#langit)"/>
+    <circle cx="1220" cy="330" r="46" fill="#fff4d6" opacity=".9"/>
+    <g fill="#fff" opacity=".7">
+      <circle cx="200" cy="90" r="2"/><circle cx="520" cy="150" r="1.5"/><circle cx="860" cy="70" r="2"/>
+      <circle cx="1100" cy="120" r="1.5"/><circle cx="1400" cy="80" r="2"/><circle cx="360" cy="230" r="1.5"/>
+    </g>
+    <!-- gunung jauh -->
+    <path d="M0 640 L180 470 L300 560 L520 330 L700 520 L860 400 L1060 560 L1280 360 L1450 520 L1600 440 L1600 900 L0 900Z" fill="url(#g1)"/>
+    <path d="M520 330 L470 395 L505 385 L525 415 L560 385 L585 400Z M1280 360 L1235 420 L1265 412 L1285 440 L1320 410 L1340 425Z" fill="#f4f8fb" opacity=".95"/>
+    <!-- gunung tengah -->
+    <path d="M0 720 L250 540 L420 650 L700 450 L960 660 L1180 520 L1400 650 L1600 560 L1600 900 L0 900Z" fill="url(#g2)"/>
+    <path d="M700 450 L650 515 L690 505 L712 535 L748 500 L770 520Z" fill="#dfe9ef" opacity=".9"/>
+    <!-- bukit pinus depan -->
+    <path d="M0 800 Q300 700 600 770 T1200 760 T1600 780 L1600 900 L0 900Z" fill="url(#g3)"/>
+    <g fill="#0b1b18">
+      <path d="M80 820 l30 -90 l30 90z M120 830 l26 -75 l26 75z M1380 810 l30 -95 l30 95z M1430 825 l26 -80 l26 80z M1500 835 l30 -90 l30 90z M260 840 l24 -70 l24 70z"/>
+    </g>
+  </svg>
+</div>
+
+<main>
+  <header>
+    <h1>Imron Rosidi</h1>
+    <p>Belajar, berkarya, dan terus mendaki.</p>
+  </header>
+
+  <section id="tentang">
+    <h2>Tentang Saya</h2>
+    <p>Halo! Nama saya Imron Rosidi. Saat ini saya sedang belajar pengembangan web dan ingin membangun situs yang rapi, cepat, dan nyaman dilihat.</p>
+  </section>
+
+  <section id="minat">
+    <h2>Minat Saya</h2>
+    <ul>
+      <li>Pemrograman</li>
+      <li>Teknologi</li>
+      <li>Musik</li>
+      <li>Alam &amp; Pegunungan</li>
+    </ul>
+  </section>
+
+  <section id="situs">
+    <h2>Situs Favorit</h2>
+    <a class="link" href="https://github.com" target="_blank" rel="noopener">Kunjungi GitHub</a>
+  </section>
+
+  <section id="foto">
+    <h2>Foto Saya</h2>
+    <!-- Taruh foto.png di folder yang sama dengan index.html -->
+    <img class="photo" src="foto.png" alt="Foto profil Imron Rosidi">
+  </section>
+
+  <section id="kontak">
+    <h2>Hubungi Saya</h2>
+    <div class="form">
+      <input type="text" id="nama" placeholder="Nama Anda" aria-label="Nama Anda">
+      <button id="kirim">Kirim</button>
+    </div>
+    <p id="pesan" role="status"></p>
+  </section>
+</main>
+
+<!-- Pemutar musik -->
+<div class="player">
+  <button id="musikBtn" aria-pressed="false">▶ Putar</button>
+  <span id="status">Musik mati</span>
+  <label>Volume
+    <input type="range" id="vol" min="0" max="100" value="40">
+  </label>
+</div>
+
+<script>
+  // ===== Form sederhana =====
+  document.getElementById('kirim').addEventListener('click', () => {
+    const nama = document.getElementById('nama').value.trim();
+    document.getElementById('pesan').textContent =
+      nama ? 'Terima kasih, ' + nama + '! Pesan Anda sudah dicatat.' : 'Silakan isi nama Anda dulu.';
+  });
+
+  // ===== Musik latar =====
+  // Opsi A: pakai file sendiri. Isi dengan nama file, misalnya "musik.mp3".
+  // Kosongkan ("") untuk memakai musik ambient bawaan.
+  const FILE_MUSIK = "";
+
+  const btn = document.getElementById('musikBtn');
+  const status = document.getElementById('status');
+  const vol = document.getElementById('vol');
+  let playing = false, audio = null, ctx = null, master = null, timer = null;
+
+  // Opsi B: melodi ambient pentatonik yang dibuat langsung dengan Web Audio
+  function startAmbient() {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    master = ctx.createGain();
+    master.gain.value = vol.value / 100 * 0.5;
+    master.connect(ctx.destination);
+
+    const notes = [220.00, 261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33];
+    const nada = (freq, start, dur, level) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0, start);
+      g.gain.linearRampToValueAtTime(level, start + 0.4);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      o.connect(g); g.connect(master);
+      o.start(start); o.stop(start + dur + 0.1);
+    };
+    const bar = () => {
+      const t = ctx.currentTime + 0.05;
+      nada(110, t, 6, 0.18);            // dengung bass
+      nada(165, t, 6, 0.10);
+      for (let i = 0; i < 4; i++) {     // melodi acak lembut
+        const f = notes[Math.floor(Math.random() * notes.length)];
+        nada(f, t + i * 1.5, 3.2, 0.14);
+      }
+    };
+    bar();
+    timer = setInterval(bar, 6000);
+  }
+  function stopAmbient() {
+    clearInterval(timer);
+    if (master) { master.disconnect(); master = null; }
+  }
+
+  btn.addEventListener('click', async () => {
+    try {
+      if (!playing) {
+        if (FILE_MUSIK) {
+          audio = audio || Object.assign(new Audio(FILE_MUSIK), { loop: true });
+          audio.volume = vol.value / 100;
+          await audio.play();
+        } else {
+          startAmbient();
+        }
+        playing = true;
+        btn.textContent = '⏸ Jeda';
+        status.textContent = 'Sedang diputar';
+      } else {
+        if (FILE_MUSIK && audio) audio.pause(); else stopAmbient();
+        playing = false;
+        btn.textContent = '▶ Putar';
+        status.textContent = 'Musik mati';
+      }
+      btn.setAttribute('aria-pressed', playing);
+    } catch (e) {
+      status.textContent = 'Gagal memutar';
+    }
+  });
+
+  vol.addEventListener('input', () => {
+    if (audio) audio.volume = vol.value / 100;
+    if (master) master.gain.value = vol.value / 100 * 0.5;
+  });
+</script>
+</body>
+</html>
